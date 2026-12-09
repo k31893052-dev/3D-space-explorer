@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>태양계 3D 탐험</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030611;color:#fff;font-family:system-ui,sans-serif;touch-action:none}
+#stage{position:fixed;inset:0}canvas{display:block}
+.panel{position:fixed;z-index:3;background:#071326d9;border:1px solid #7398c866;border-radius:13px;padding:9px 11px;backdrop-filter:blur(8px)}
+#head{top:9px;left:9px;right:9px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#head b{font-size:15px}#sub{font-size:11px;color:#b9d6ff;margin-top:2px}
+#info{top:72px;right:9px;width:150px;font-size:12px;line-height:1.5}
+#info strong{color:#a9d6ff}#planetPick{width:100%;margin-top:6px}
+#economy{margin-top:5px;color:#ffe49a}#stationActions{display:flex;flex-direction:column;gap:6px}
+button,select{font:inherit;color:#fff;background:#17345d;border:1px solid #729bd0;border-radius:9px;padding:8px}
+#actions{position:fixed;z-index:5;right:10px;bottom:145px;display:flex;flex-direction:column;gap:7px}
+#actions button{min-width:112px;background:#10294deF;font-size:12px}
+#stickBase{position:fixed;z-index:5;left:20px;bottom:24px;width:132px;height:132px;border-radius:50%;background:#86baff20;border:2px solid #b9d7ff99;touch-action:none}
+#stick{position:absolute;width:52px;height:52px;left:50%;top:50%;margin:-26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e7f5ff,#4287d7 70%,#1b3d69);border:2px solid #d7edff}
+#look{position:fixed;z-index:4;right:17px;bottom:19px;width:112px;height:112px;border-radius:50%;border:2px dashed #9dc6ff88;background:#6eaaff12;display:grid;place-items:center;font-size:11px;color:#d5e8ff;touch-action:none}
+#hint{position:fixed;z-index:2;left:50%;bottom:6px;transform:translateX(-50%);font-size:10px;color:#c7dcff;text-shadow:0 1px 4px #000;white-space:nowrap}
+#toast{position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);display:none;background:#071a35f2;border:1px solid #8fc5ff;border-radius:12px;padding:12px 16px;text-align:center;font-size:13px;max-width:82%}
+#cross{position:fixed;z-index:2;left:50%;top:50%;width:8px;height:8px;border:1px solid #ffffff99;border-radius:50%;transform:translate(-50%,-50%);display:none;pointer-events:none}
+@media(min-width:700px){#stickBase{width:150px;height:150px}#stick{width:58px;height:58px;margin:-29px}#look{width:130px;height:130px}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="head" class="panel"><div><b>🪐 태양계 3D 탐험</b><div id="sub">우주선을 조종해 행성에 접근하세요.</div></div><button id="reset">처음으로</button></div>
+<div id="info" class="panel"><strong>탐험 상태</strong><div>모드: <span id="mode">우주 비행</span></div><div>목적지: <span id="targetLabel">지구</span></div><div>속도: <span id="speed">0</span></div><div id="sampleCount">채집 샘플: 0개</div><div id="economy">크레딧: <b id="credits">0</b> C</div><select id="planetPick" aria-label="목적지 행성"></select></div>
+<div id="actions"><button id="thrust">⚡ 가속</button><button id="land">🛬 착륙 시도</button><button id="takeoff" hidden>🚀 이륙</button><button id="sample" hidden>🧪 표본 채집</button><button id="back" hidden>↩ 우주선으로</button><button id="dock">🛰️ 정거장 도킹</button><div id="stationActions" hidden><button id="sell">💎 표본 판매</button><button id="upgrade">🔧 엔진 업그레이드</button><button id="undock">🚀 도킹 해제</button></div></div>
+<div id="stickBase"><div id="stick"></div></div><div id="look">시점 회전</div>
+<div id="hint">왼쪽 조이스틱: 이동 · 오른쪽 원: 시점 회전 · 행성 가까이 가서 착륙</div><div id="cross"></div><div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const root=document.getElementById('stage');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x02040c);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,4000);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xaacbff,0x352b24,1.4));
+const sunLight=new THREE.PointLight(0xffffff,3,2600);scene.add(sunLight);
+const starsGeo=new THREE.BufferGeometry(),starData=[];
+for(let i=0;i<4200;i++){const r=450+Math.random()*1300,a=Math.random()*Math.PI*2;starData.push(Math.cos(a)*r,(Math.random()-.5)*850,Math.sin(a)*r)}
+starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starData,3));scene.add(new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xd6e5ff,size:1.5})));
+const sun=new THREE.Mesh(new THREE.SphereGeometry(18,40,32),new THREE.MeshBasicMaterial({color:0xffc34f}));scene.add(sun);
+const sunGlow=new THREE.Mesh(new THREE.SphereGeometry(23,32,24),new THREE.MeshBasicMaterial({color:0xffa52b,transparent:true,opacity:.13}));sun.add(sunGlow);
+const planetSpecs=[
+{name:'수성',color:0x99918a,r:3.1,orbit:42,desc:'태양에 가장 가까운 작고 바위가 많은 행성'},
+{name:'금성',color:0xd9ae72,r:5.4,orbit:62,desc:'두꺼운 대기와 뜨거운 표면을 가진 행성'},
+{name:'지구',color:0x267bdc,r:5.8,orbit:88,desc:'바다와 대기가 있는 우리의 고향'},
+{name:'화성',color:0xb95735,r:4.4,orbit:116,desc:'붉은 사막과 거대한 화산이 있는 행성'},
+{name:'목성',color:0xd2ad84,r:13.5,orbit:174,desc:'태양계에서 가장 큰 가스 행성'},
+{name:'토성',color:0xd6c18e,r:11.2,orbit:236,desc:'아름다운 얼음과 암석 고리를 가진 행성'},
+{name:'천왕성',color:0x83d5d9,r:8.2,orbit:296,desc:'옆으로 누운 듯 자전하는 얼음 행성'},
+{name:'해왕성',color:0x376de0,r:8.0,orbit:355,desc:'태양에서 가장 먼 8번째 행성'}
+];
+// 우주정거장: 원래 태양계 장면에 추가되는 별도 구조물
+const station = new THREE.Group();
+station.position.set(0, 0, 31);
+const stationCore = new THREE.Mesh(
+ new THREE.CylinderGeometry(2.4,2.4,7,12),
+ new THREE.MeshStandardMaterial({color:0xb9c8d8,metalness:.75,roughness:.3})
+);
+stationCore.rotation.z=Math.PI/2;station.add(stationCore);
+const stationRing = new THREE.Mesh(
+ new THREE.TorusGeometry(8,.65,10,48),
+ new THREE.MeshStandardMaterial({color:0x7db9e8,metalness:.55,roughness:.35})
+);
+stationRing.rotation.x=Math.PI/2.7;station.add(stationRing);
+for(let i=0;i<4;i++){
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(1,1,9),
+  new THREE.MeshStandardMaterial({color:0x879bad,metalness:.6}));
+ arm.rotation.y=i*Math.PI/2;arm.position.set(Math.cos(i*Math.PI/2)*4,0,Math.sin(i*Math.PI/2)*4);
+ station.add(arm);
+}
+const stationLight=new THREE.PointLight(0x66bbff,1.8,45);station.add(stationLight);
+scene.add(station);
+const stationPosition=station.position.clone();
+const planets=[];
+for(let i=0;i<planetSpecs.length;i++){
+ const p=planetSpecs[i],a=i*.73+.3;
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(p.r,36,28),new THREE.MeshStandardMaterial({color:p.color,roughness:.92}));
+ mesh.position.set(Math.cos(a)*p.orbit,0,Math.sin(a)*p.orbit);scene.add(mesh);
+ const orbit=new THREE.Mesh(new THREE.RingGeometry(p.orbit-.12,p.orbit+.12,128),new THREE.MeshBasicMaterial({color:0x7893bb,transparent:true,opacity:.24,side:THREE.DoubleSide}));orbit.rotation.x=Math.PI/2;scene.add(orbit);
+ if(p.name==='토성'){const ring=new THREE.Mesh(new THREE.RingGeometry(p.r*1.35,p.r*2.05,80),new THREE.MeshStandardMaterial({color:0xc9b995,side:THREE.DoubleSide,transparent:true,opacity:.78}));ring.rotation.x=Math.PI/2.35;mesh.add(ring)}
+ planets.push({...p,mesh});
+}
+const ship=new THREE.Group();
+const body=new THREE.Mesh(new THREE.ConeGeometry(1.8,7,10),new THREE.MeshStandardMaterial({color:0xddeaff,metalness:.65,roughness:.3}));body.rotation.x=Math.PI/2;ship.add(body);
+const windowMesh=new THREE.Mesh(new THREE.SphereGeometry(1.05,18,14),new THREE.MeshStandardMaterial({color:0x38bfff,emissive:0x08264c,metalness:.5,roughness:.2}));windowMesh.position.set(0,.8,-.6);ship.add(windowMesh);
+const wingMat=new THREE.MeshStandardMaterial({color:0x426c9e,metalness:.5});
+for(const side of [-1,1]){const wing=new THREE.Mesh(new THREE.BoxGeometry(4,.22,1.8),wingMat);wing.position.set(side*2,0,1.2);ship.add(wing)}
+scene.add(ship);
+let mode='space',pos=new THREE.Vector3(0,7,0),velocity=new THREE.Vector3(),yaw=0,pitch=0,target=planets[2],landed=null,ground=null,groundObjects=[],samples=0,boost=false,credits=0,engineLevel=1,docked=false;
+const pick=document.getElementById('planetPick');planets.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.name;pick.appendChild(o)});pick.value='2';
+const $=id=>document.getElementById(id);
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',2800)}
+function setTarget(){target=planets[+pick.value];$('targetLabel').textContent=target.name}
+pick.addEventListener('change',setTarget);
+let joy={x:0,y:0},joyId=null;
+const base=$('stickBase'),knob=$('stick');
+function moveJoy(e){const r=base.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),lim=r.width*.34,len=Math.hypot(dx,dy),k=len>lim?lim/len:1;joy.x=dx*k/lim;joy.y=dy*k/lim;knob.style.transform=`translate(${dx*k}px,${dy*k}px)`}
+base.addEventListener('pointerdown',e=>{joyId=e.pointerId;base.setPointerCapture(joyId);moveJoy(e)});
+base.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});
+function releaseJoy(){joyId=null;joy={x:0,y:0};knob.style.transform='translate(0,0)'}
+base.addEventListener('pointerup',releaseJoy);base.addEventListener('pointercancel',releaseJoy);
+let lookId=null,last=null;
+$('look').addEventListener('pointerdown',e=>{lookId=e.pointerId;last={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(lookId)});
+$('look').addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;let dx=e.clientX-last.x,dy=e.clientY-last.y;yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch-dy*.005,-1.25,1.25);last={x:e.clientX,y:e.clientY}});
+$('look').addEventListener('pointerup',()=>lookId=null);$('look').addEventListener('pointercancel',()=>lookId=null);
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+$('thrust').addEventListener('pointerdown',()=>boost=true);['pointerup','pointercancel','pointerleave'].forEach(ev=>$('thrust').addEventListener(ev,()=>boost=false));
+function clearGround(){if(ground){scene.remove(ground);ground.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});ground=null}groundObjects=[]}
+function noise(x,z){return Math.sin(x*.11)*1.2+Math.cos(z*.085)*1.1+Math.sin((x+z)*.045)*1.8+Math.cos(x*.23+z*.16)*.45}
+function buildSurface(p){
+ clearGround();ground=new THREE.Group();scene.add(ground);
+ const baseColor=p.name==='지구'?0x536b42:p.name==='금성'?0x9d7447:p.name==='수성'?0x77736e:p.name==='화성'?0x9a5038:p.name==='목성'||p.name==='토성'?0x9a806a:p.name==='천왕성'?0x647d80:0x526987;
+ const geo=new THREE.PlaneGeometry(260,260,100,100);geo.rotateX(-Math.PI/2);
+ const a=geo.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i),z=a.getZ(i);a.setY(i,noise(x,z))}
+ geo.computeVertexNormals();const terrain=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:baseColor,roughness:1,flatShading:true}));ground.add(terrain);
+ // scattered stones, ridges and craters for a walkable landing zone
+ for(let i=0;i<95;i++){let x=(Math.random()-.5)*210,z=(Math.random()-.5)*210;if(Math.hypot(x,z)<10)continue;let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.5+Math.random()*2.4,0),new THREE.MeshStandardMaterial({color:new THREE.Color(baseColor).multiplyScalar(.65+Math.random()*.55),roughness:1}));rock.position.set(x,noise(x,z)+.3,z);rock.scale.y=.35+Math.random()*.7;ground.add(rock);groundObjects.push(rock)}
+ // distant hills
+ for(let i=0;i<14;i++){let x=(Math.random()-.5)*220,z=-65-Math.random()*100;let hill=new THREE.Mesh(new THREE.ConeGeometry(8+Math.random()*14,10+Math.random()*18,7),new THREE.MeshStandardMaterial({color:new THREE.Color(baseColor).multiplyScalar(.72),roughness:1}));hill.position.set(x,2,z);ground.add(hill)}
+ // landing marker and sample crystals
+ const marker=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,5,8),new THREE.MeshBasicMaterial({color:0x72e5ff}));marker.position.set(0,2.5,-13);ground.add(marker);
+ for(let i=0;i<7;i++){let x=(Math.random()-.5)*75,z=-18-Math.random()*70;let crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.8+Math.random()*.5),new THREE.MeshStandardMaterial({color:0x76d8cb,emissive:0x123c34,roughness:.3}));crystal.position.set(x,noise(x,z)+1,z);crystal.userData.sample=true;ground.add(crystal);groundObjects.push(crystal)}
+ const sky=p.name==='지구'?0x77a9d8:p.name==='금성'?0xd7a36c:p.name==='화성'?0x9c654c:p.name==='해왕성'?0x142c5b:0x080d19;scene.background=new THREE.Color(sky);
+}
+function updateEconomy(){
+ $('credits').textContent=credits;
+ $('sampleCount').textContent='채집 샘플: '+samples+'개';
+ $('upgrade').textContent='🔧 엔진 업그레이드 (비용 '+(100*engineLevel)+' C · Lv.'+engineLevel+')';
+}
+function dockAtStation(){
+ if(mode!=='space'||docked)return;
+ const d=pos.distanceTo(stationPosition);
+ if(d>19){toast('우주정거장에 더 가까이 접근하세요. 거리 '+Math.round(d)+' 단위');return}
+ docked=true;ship.visible=false;velocity.set(0,0,0);
+ $('dock').hidden=true;$('stationActions').hidden=false;
+ $('sub').textContent='우주정거장에 도킹했습니다. 표본을 판매하고 엔진을 업그레이드하세요.';
+ toast('우주정거장 도킹 완료!');
+}
+function undockStation(){
+ if(!docked)return;
+ docked=false;ship.visible=true;pos.copy(stationPosition).add(new THREE.Vector3(0,5,15));
+ $('dock').hidden=false;$('stationActions').hidden=true;
+ $('sub').textContent='우주선을 조종해 다른 행성으로 이동하세요.';
+}
+$('dock').onclick=dockAtStation;
+$('undock').onclick=undockStation;
+$('sell').onclick=()=>{
+ if(!docked){toast('먼저 우주정거장에 도킹하세요.');return}
+ if(samples<1){toast('판매할 표본이 없습니다.');return}
+ const earned=samples*25;samples=0;credits+=earned;updateEconomy();
+ toast('표본 판매 완료! '+earned+' 크레딧을 얻었습니다.');
+};
+$('upgrade').onclick=()=>{
+ if(!docked){toast('먼저 우주정거장에 도킹하세요.');return}
+ const cost=100*engineLevel;
+ if(credits<cost){toast('크레딧이 부족합니다. 필요 금액: '+cost+' C');return}
+ credits-=cost;engineLevel++;updateEconomy();
+ toast('엔진 업그레이드 완료! 현재 레벨 '+engineLevel);
+};
+function enterLanding(p){
+ mode='surface';landed=p;buildSurface(p);ship.visible=false;velocity.set(0,0,0);pos.set(0,3,15);yaw=0;pitch=0;
+ $('mode').textContent='행성 탐사';$('sub').textContent=p.name+' 표면에 착륙했습니다. 주변을 걸어 탐험하세요.';
+ $('land').hidden=true;$('thrust').hidden=true;$('dock').hidden=true;$('stationActions').hidden=true;$('takeoff').hidden=false;$('sample').hidden=false;$('back').hidden=false;$('cross').style.display='block';
+ $('hint').textContent='왼쪽 조이스틱: 걷기 · 오른쪽 원: 둘러보기 · 표본 근처에서 채집';
+ toast(p.name+'에 착륙했습니다! 이제 표면을 걸어 탐험할 수 있어요.');
+}
+function leaveLanding(){mode='space';landed=null;clearGround();scene.background=new THREE.Color(0x02040c);ship.visible=true;pos.set(target.mesh.position.x,target.r+15,target.mesh.position.z+target.r+24);yaw=0;pitch=0;velocity.set(0,0,0);
+ $('mode').textContent='우주 비행';$('sub').textContent='우주선을 조종해 다른 행성으로 이동하세요.';$('land').hidden=false;$('thrust').hidden=false;$('dock').hidden=false;$('stationActions').hidden=true;$('takeoff').hidden=true;$('sample').hidden=true;$('back').hidden=true;$('cross').style.display='none';$('hint').textContent='왼쪽 조이스틱: 전진·후진·좌우 이동 · 오른쪽 원: 시점 회전';}
+$('land').onclick=()=>{const d=pos.distanceTo(target.mesh.position);if(d<target.r+19){if(target.name==='목성'||target.name==='토성'){toast(target.name+'은 가스 행성이라 단단한 지표면에 착륙할 수 없어요.');return}enterLanding(target)}else toast(target.name+'에 더 가까이 접근해야 해요. 거리 '+Math.round(d)+' 단위');};
+$('takeoff').onclick=leaveLanding;$('back').onclick=leaveLanding;
+$('sample').onclick=()=>{if(mode!=='surface')return;let nearest=null,dist=1e9;groundObjects.forEach(o=>{if(!o.userData.sample)return;let d=Math.hypot(o.position.x-pos.x,o.position.z-pos.z);if(d<dist){dist=d;nearest=o}});if(nearest&&dist<9){ground.remove(nearest);groundObjects=groundObjects.filter(o=>o!==nearest);samples++;updateEconomy();toast('표면 샘플을 채집했어요! 총 '+samples+'개')}else toast('표본 결정 근처로 걸어가서 다시 눌러보세요.');};
+$('reset').onclick=()=>{if(mode==='surface')clearGround();if(docked)undockStation();docked=false;mode='space';landed=null;pos.set(0,7,0);velocity.set(0,0,0);yaw=pitch=0;ship.visible=true;scene.background=new THREE.Color(0x02040c);$('mode').textContent='우주 비행';$('sub').textContent='우주선을 조종해 행성에 접근하세요.';$('land').hidden=false;$('thrust').hidden=false;$('dock').hidden=false;$('stationActions').hidden=true;$('takeoff').hidden=true;$('sample').hidden=true;$('back').hidden=true;$('cross').style.display='none';$('dock').hidden=false;$('stationActions').hidden=true;toast('태양계 시작 위치로 돌아왔어요.')};
+updateEconomy();
+const clock=new THREE.Clock();
+function frame(){requestAnimationFrame(frame);let dt=Math.min(clock.getDelta(),.04);
+ if(mode==='space'&&docked){
+  station.rotation.y+=dt*.08;
+  camera.position.set(stationPosition.x+22,stationPosition.y+13,stationPosition.z+24);
+  camera.lookAt(stationPosition);
+  $('speed').textContent='도킹 중';
+ }else if(mode==='space'){
+  const f=-joy.y-(keys.w?1:0)+(keys.s?1:0),s=joy.x+(keys.d?1:0)-(keys.a?1:0),factor=(boost||keys.shift?2.6:1)*(1+(engineLevel-1)*.22);
+  if(keys.arrowleft)yaw+=1.2*dt;if(keys.arrowright)yaw-=1.2*dt;if(keys.arrowup)pitch=THREE.MathUtils.clamp(pitch+.8*dt,-1.2,1.2);if(keys.arrowdown)pitch=THREE.MathUtils.clamp(pitch-.8*dt,-1.2,1.2);
+  let forward=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+  let right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  velocity.addScaledVector(forward,f*38*factor*dt);velocity.addScaledVector(right,s*30*factor*dt);velocity.multiplyScalar(Math.pow(.94,dt*60));pos.addScaledVector(velocity,dt);
+  ship.position.copy(pos);ship.rotation.set(pitch,yaw,0,'YXZ');camera.position.copy(pos);camera.lookAt(pos.clone().add(forward.multiplyScalar(30)));
+  $('speed').textContent=(velocity.length()*10).toFixed(1)+' u/s';
+  planets.forEach(p=>p.mesh.rotation.y+=dt*.12);
+ }else{
+  const f=-joy.y-(keys.w?1:0)+(keys.s?1:0),s=joy.x+(keys.d?1:0)-(keys.a?1:0);
+  yaw+=((keys.arrowleft?1:0)-(keys.arrowright?1:0))*dt;
+  pitch=THREE.MathUtils.clamp(pitch+((keys.arrowup?1:0)-(keys.arrowdown?1:0))*dt*.6,-.8,.8);
+  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  pos.addScaledVector(forward,f*13*dt);pos.addScaledVector(right,s*13*dt);
+  pos.x=THREE.MathUtils.clamp(pos.x,-122,122);pos.z=THREE.MathUtils.clamp(pos.z,-122,122);pos.y=noise(pos.x,pos.z)+3;
+  camera.position.set(pos.x,pos.y+1.4,pos.z);let dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(camera.position.clone().add(dir.multiplyScalar(25)));
+  groundObjects.forEach(o=>{if(o.userData.sample)o.rotation.y+=dt*.5});
+  $('speed').textContent=(Math.hypot(f,s)*13).toFixed(1)+' m/s';
+ }
+ renderer.render(scene,camera);
+}
+frame();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
