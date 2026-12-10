@@ -237,7 +237,7 @@ function updateSpaceCombat(dt){
 }
 
 $('reset').onclick=()=>{enemyShips.forEach(e=>scene.remove(e.mesh));enemyBolts.forEach(b=>scene.remove(b.mesh));playerBolts.forEach(b=>scene.remove(b.mesh));enemyShips=[];enemyBolts=[];playerBolts=[];shieldCharge=100;spaceSpawnTimer=5;if(mode==='surface'){clearGround();if(landed){landed.mesh.visible=true;if(landed.ring)landed.ring.visible=true;}}if(docked)undockStation();docked=false;mode='foot';landed=null;pos.set(0,3,40);astronaut.visible=true;cockpit.visible=false;velocity.set(0,0,0);yaw=pitch=0;ship.visible=true;ship.position.set(0,0,18);pickaxeView.visible=false;scene.background=new THREE.Color(0x02040c);$('mode').textContent='우주선 밖';$('sub').textContent='우주선 가까이 이동해 탑승하세요.';$('land').hidden=true;$('thrust').hidden=true;$('board').hidden=false;$('storageToggle').hidden=true;$('exitShip').hidden=true;$('cockpitLabel').style.display='none';$('weaponFire').hidden=true;$('combatHud').style.display='none';$('dock').hidden=true;$('stationActions').hidden=true;$('takeoff').hidden=true;$('dig').hidden=true;$('back').hidden=true;$('cross').style.display='none';$('dock').hidden=false;$('stationActions').hidden=true;$('upgradeShop').style.display='none';toast('태양계 시작 위치로 돌아왔어요.')};
-updateEconomy();renderInventory();$('weaponFire').hidden=true;$('combatHud').style.display='none';
+updateEconomy();renderInventory();$('weaponFire').hidden=true;$('combatHud').style.display='none';$('land').hidden=true;$('thrust').hidden=true;$('dock').hidden=true;$('board').hidden=false;$('storageToggle').hidden=true;$('exitShip').hidden=true;
 $('weaponFire').onclick=firePlayerWeapon;
 addEventListener('keydown',e=>{if(e.code==='Space'&&mode==='space'&&!e.repeat){e.preventDefault();firePlayerWeapon()}});
 const clock=new THREE.Clock();
