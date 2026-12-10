@@ -40,6 +40,21 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x02040c);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,4000);
 // 탐사 중 화면에 보이는 3D 곡괭이
 const pickaxeView=new THREE.Group();const pickHandle=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,2.1,8),new THREE.MeshStandardMaterial({color:0x9b6337}));pickHandle.rotation.z=-.28;pickaxeView.add(pickHandle);const pickHead=new THREE.Mesh(new THREE.BoxGeometry(1.35,.22,.28),new THREE.MeshStandardMaterial({color:0xbcc8d4,metalness:.8,roughness:.25}));pickHead.position.set(0,.82,0);pickaxeView.add(pickHead);pickaxeView.position.set(.85,-.75,-1.65);pickaxeView.rotation.set(-.25,.2,-.35);camera.add(pickaxeView);pickaxeView.visible=false;
+
+// 탐사 중 오른손에 보이는 3D 에너지 블래스터
+const blasterView=new THREE.Group();
+const gunBodyMat=new THREE.MeshStandardMaterial({color:0x263b55,metalness:.82,roughness:.28});
+const gunEdgeMat=new THREE.MeshStandardMaterial({color:0x9eb7cf,metalness:.9,roughness:.2});
+const gunGlowMat=new THREE.MeshStandardMaterial({color:0x27dfff,emissive:0x00bfff,emissiveIntensity:2.2,metalness:.25,roughness:.2});
+const gunBody=new THREE.Mesh(new THREE.BoxGeometry(.48,.42,1.18),gunBodyMat);blasterView.add(gunBody);
+const gunTop=new THREE.Mesh(new THREE.BoxGeometry(.34,.16,.92),gunEdgeMat);gunTop.position.set(0,.27,-.08);blasterView.add(gunTop);
+const gunBarrel=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.72,12),gunEdgeMat);gunBarrel.rotation.x=Math.PI/2;gunBarrel.position.set(0,.04,-.78);blasterView.add(gunBarrel);
+const gunMuzzle=new THREE.Mesh(new THREE.TorusGeometry(.19,.055,8,16),gunGlowMat);gunMuzzle.position.set(0,.04,-1.15);blasterView.add(gunMuzzle);
+const gunCore=new THREE.Mesh(new THREE.BoxGeometry(.2,.12,.56),gunGlowMat);gunCore.position.set(0,.01,-.12);blasterView.add(gunCore);
+const gunGrip=new THREE.Mesh(new THREE.BoxGeometry(.25,.62,.3),gunBodyMat);gunGrip.position.set(0,-.46,.25);gunGrip.rotation.x=-.18;blasterView.add(gunGrip);
+for(let side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.07,.13,.78),gunEdgeMat);rail.position.set(side*.27,.02,-.12);blasterView.add(rail);const light=new THREE.Mesh(new THREE.BoxGeometry(.035,.08,.38),gunGlowMat);light.position.set(side*.31,.02,-.18);blasterView.add(light)}
+blasterView.position.set(.72,-.58,-1.35);blasterView.rotation.set(-.12,-.12,-.08);camera.add(blasterView);blasterView.visible=false;
+
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xaacbff,0x352b24,1.4));
 const sunLight=new THREE.PointLight(0xffffff,3,2600);scene.add(sunLight);
@@ -214,7 +229,7 @@ $('dig').onclick=()=>{if(mode!=='surface')return;if(sampleBag.length>=capacity()
 $('scan').onclick=()=>{if(mode!=='surface')return;let deposits=groundObjects.filter(o=>o.userData.digSite).map(o=>({o,d:Math.hypot(o.position.x-pos.x,o.position.z-pos.z)})).sort((a,b)=>a.d-b.d);let hostiles=enemies.map(e=>({e,d:Math.hypot(e.position.x-pos.x,e.position.z-pos.z)})).sort((a,b)=>a.d-b.d);let range=28+(upgrades.scanner-1)*12+(upgrades.radar-1)*8;let found=deposits.filter(x=>x.d<range).slice(0,4);let foes=hostiles.filter(x=>x.d<range);let lines=[];lines.push(found.length?'흙더미: '+found.map(x=>x.o.userData.deposit+' 예상 · '+Math.round(x.d)+'m '+direction(x.o.position)).join(' / '):'탐지 범위에 흙더미가 없어요.');lines.push(foes.length?'적 드론: '+foes.map(x=>Math.round(x.d)+'m '+direction(x.e.position)).join(' / '):'적 드론 신호 없음');$('detectorText').textContent=lines.join(' · ');toast('탐지 완료! 흙더미 '+found.length+'곳 · 적 '+foes.length+'기');};
 function direction(v){const dx=v.x-pos.x,dz=v.z-pos.z;if(Math.abs(dx)>Math.abs(dz))return dx>0?'오른쪽':'왼쪽';return dz>0?'뒤쪽':'앞쪽'}
 function updateHealth(){$('healthText').textContent=Math.ceil(health)+' / 100';$('healthFill').style.width=health+'%';$('healthFill').style.background=health<30?'#ff5964':health<60?'#ffc857':'#4be08b';}
-function selectHotbar(item){selectedHotbar=item;$('slotPick').classList.toggle('selected',item==='pickaxe');$('slotWeapon').classList.toggle('selected',item==='weapon');pickaxeView.visible=mode==='surface'&&item==='pickaxe';$('dig').hidden=mode!=='surface'||item!=='pickaxe';$('weaponFire').hidden=mode!=='surface'||item!=='weapon';$('weaponFire').textContent='⚡ 발사';}
+function selectHotbar(item){selectedHotbar=item;$('slotPick').classList.toggle('selected',item==='pickaxe');$('slotWeapon').classList.toggle('selected',item==='weapon');pickaxeView.visible=mode==='surface'&&item==='pickaxe';blasterView.visible=mode==='surface'&&item==='weapon';$('dig').hidden=mode!=='surface'||item!=='pickaxe';$('weaponFire').hidden=mode!=='surface'||item!=='weapon';$('weaponFire').textContent='⚡ 발사';}
 $('slotPick').onclick=()=>selectHotbar('pickaxe');$('slotWeapon').onclick=()=>selectHotbar('weapon');
 function makeBolt(color){return new THREE.Mesh(new THREE.SphereGeometry(.42,10,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95}));}
 function firePlayerWeapon(){
