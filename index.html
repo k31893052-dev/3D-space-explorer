@@ -207,7 +207,7 @@ function frame(){requestAnimationFrame(frame);let dt=Math.min(clock.getDelta(),.
   velocity.addScaledVector(forward,f*38*factor*dt);velocity.addScaledVector(right,s*30*factor*dt);velocity.multiplyScalar(Math.pow(.94,dt*60));pos.addScaledVector(velocity,dt);
   ship.position.copy(pos);ship.rotation.set(pitch,yaw,0,'YXZ');camera.position.copy(pos);camera.lookAt(pos.clone().add(forward.multiplyScalar(30)));
   $('speed').textContent=(velocity.length()*10).toFixed(1)+' u/s';
-  planets.forEach(p=>{p.phase+=dt*p.orbitSpeed;p.mesh.position.set(Math.cos(p.phase)*p.orbit,Math.sin(p.phase*.7)*Math.min(7,p.orbit*.015),Math.sin(p.phase)*p.orbit);p.mesh.rotation.y+=dt*p.spin});
+  
  }else{
   const f=-joy.y-(keys.w?1:0)+(keys.s?1:0),s=joy.x+(keys.d?1:0)-(keys.a?1:0);
   yaw+=((keys.arrowleft?1:0)-(keys.arrowright?1:0))*dt;
@@ -219,6 +219,7 @@ function frame(){requestAnimationFrame(frame);let dt=Math.min(clock.getDelta(),.
   enemies.forEach((e,i)=>{e.userData.phase+=dt*(.45+i*.08);e.position.x=e.userData.home.x+Math.sin(e.userData.phase)*7;e.position.z=e.userData.home.z+Math.cos(e.userData.phase*.8)*7;e.position.y=noise(e.position.x,e.position.z)+2+Math.sin(e.userData.phase*2)*.5;e.rotation.y+=dt*.8;const d=Math.hypot(e.position.x-pos.x,e.position.z-pos.z);if(d<2.8&&shieldPulse<=0){shieldPulse=3;pos.add(new THREE.Vector3(pos.x-e.position.x,0,pos.z-e.position.z).normalize().multiplyScalar(5));toast('⚠️ 적 드론이 가까워요! 보호막이 밀어냈어요.')}});if(shieldPulse>0)shieldPulse-=dt;
   $('speed').textContent=(Math.hypot(f,s)*13).toFixed(1)+' m/s';
  }
+ planets.forEach(p=>{p.phase+=dt*p.orbitSpeed;p.mesh.position.set(Math.cos(p.phase)*p.orbit,Math.sin(p.phase*.7)*Math.min(7,p.orbit*.015),Math.sin(p.phase)*p.orbit);p.mesh.rotation.y+=dt*p.spin});
  renderer.render(scene,camera);
 }
 frame();
