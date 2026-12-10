@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>44교시 생존수업: 또 한 명의 생존자</title>
+<style>
+:root{--glass:rgba(8,15,25,.82);--line:rgba(194,215,237,.28);--cyan:#a9e7ef}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#f3f6f8;font-family:system-ui,-apple-system,sans-serif;touch-action:none}
+canvas{display:block}#game{position:fixed;inset:0}
+.panel{position:fixed;z-index:5;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:10px 12px;backdrop-filter:blur(9px);box-shadow:0 8px 30px #0005}
+#top{top:10px;left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#brand{font-weight:800;font-size:14px;letter-spacing:.2px}#chapter{font-size:11px;color:#b8c9d6;margin-top:2px}
+#stats{font-size:11px;text-align:right;color:#d8e2e9;line-height:1.6;white-space:nowrap}
+#objective{left:10px;top:76px;max-width:min(300px,75vw);font-size:12px;line-height:1.55}
+#objective b{color:var(--cyan);display:block;margin-bottom:3px}
+#hint{position:fixed;z-index:6;left:50%;bottom:17%;transform:translateX(-50%);padding:9px 14px;background:#07111de8;border:1px solid #ffffff38;border-radius:20px;font-size:12px;display:none;white-space:nowrap}
+#cross{position:fixed;z-index:4;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#fff9;box-shadow:0 0 0 2px #0005;pointer-events:none}
+#toast{position:fixed;z-index:8;left:50%;top:24%;transform:translateX(-50%);background:#07111df0;border:1px solid #ffffff35;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;max-width:85vw}
+#dialog{position:fixed;z-index:10;left:50%;bottom:20px;transform:translateX(-50%);width:min(620px,calc(100vw - 24px));background:#08111df2;border:1px solid #b7d2e344;border-radius:14px;padding:15px;display:none}
+#speaker{font-size:12px;color:#9edce6;font-weight:800;margin-bottom:5px}#line{font-size:14px;line-height:1.6}#next{float:right;margin-top:10px}
+button{background:#29495b;color:white;border:1px solid #8db5c3;border-radius:9px;padding:8px 12px;font-weight:700}
+#start{position:fixed;z-index:20;inset:0;background:linear-gradient(#08121bd9,#08121bf2),radial-gradient(ellipse at center,#425363,#101820);display:grid;place-items:center;padding:22px}
+#startCard{width:min(520px,100%);padding:24px;background:#0a1520ed;border:1px solid #b7d2e344;border-radius:18px;box-shadow:0 20px 80px #0009}
+#startCard h1{font-size:clamp(22px,5vw,32px);margin:0 0 8px}#startCard p{color:#c0ced8;line-height:1.65;font-size:13px}
+#startCard ul{color:#dce6ec;font-size:12px;line-height:1.8;padding-left:19px}
+#startBtn{width:100%;padding:13px;margin-top:8px;background:#3b6979;font-size:15px}
+#mobile{position:fixed;z-index:7;inset:0;pointer-events:none;display:none}
+#stickBase{position:absolute;pointer-events:auto;left:20px;bottom:22px;width:128px;height:128px;border-radius:50%;background:#b6dce51b;border:2px solid #d5f1fa70}
+#stick{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#ccebf1a8;border:2px solid #effcff}
+#lookArea{position:absolute;right:0;top:25%;width:55%;height:60%;pointer-events:auto}
+#mobileBtns{position:absolute;right:16px;bottom:25px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
+#mobileBtns button{width:76px;height:48px;background:#0b1c2bdc}
+#lockerCover{position:fixed;inset:0;background:#000;z-index:9;display:none;place-items:center;text-align:center;font-size:14px;line-height:1.8}
+@media(pointer:coarse){#mobile{display:block}#cross{display:none}#hint{bottom:165px}#objective{top:80px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="game"></div>
+<div class="panel" id="top"><div><div id="brand">44교시 생존수업 · 또 한 명의 생존자</div><div id="chapter">제1장 · 평범하지 않은 종례</div></div><div id="stats">체력 <span id="hp">100</span> · 긴장 <span id="fear">0</span><br>소지품 <span id="items">없음</span></div></div>
+<div class="panel" id="objective"><b>현재 목표</b><span id="goal">교실을 살펴보고 손전등을 찾자.</span></div>
+<div id="cross"></div><div id="hint"></div><div id="toast"></div>
+<div id="dialog"><div id="speaker">학생</div><div id="line"></div><button id="next">계속</button></div>
+<div id="mobile"><div id="stickBase"><div id="stick"></div></div><div id="lookArea"></div><div id="mobileBtns"><button id="interact">상호작용</button><button id="run">달리기</button></div></div>
+<div id="lockerCover"><div>사물함 안은 어둡고 좁다.<br>바깥 소리가 멀어질 때까지 기다리자.<br><button id="leaveLocker">나오기</button></div></div>
+<div id="start"><div id="startCard"><h1>44교시 생존수업</h1><p><b>또 한 명의 생존자</b><br>너는 주인공과 같은 반 학생이다. 마지막 종이 울린 뒤, 학교에서 설명할 수 없는 일이 시작된다. 친구들과 합류하고 단서를 찾아 안전한 곳으로 이동하자.</p><ul><li>PC: WASD 이동 · 마우스 시점 · E 상호작용 · Shift 달리기</li><li>모바일: 왼쪽 조이스틱 이동 · 오른쪽 화면 드래그로 시점 조절</li><li>위협을 마주치면 거리를 두고 사물함에 숨어라.</li></ul><p>이 게임은 원작의 분위기에서 영감을 받은 별도의 팬 창작 시나리오이며, 대사와 플레이 장면은 새롭게 구성되어 있다.</p><button id="startBtn">학교에 들어가기</button></div></div>
+<script type="module">
+import * as THREE from 'three';
+const root=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa8ae);scene.fog=new THREE.Fog(0x9aa8ae,18,65);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,120);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdce9ef,0x38414a,1.15));
+const sun=new THREE.DirectionalLight(0xffe8c8,1.45);sun.position.set(-8,15,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mats={floor:new THREE.MeshStandardMaterial({color:0x777d7d,roughness:.88}),wall:new THREE.MeshStandardMaterial({color:0xc5c5bd,roughness:.92}),dark:new THREE.MeshStandardMaterial({color:0x29333a,roughness:.8}),wood:new THREE.MeshStandardMaterial({color:0x806b52,roughness:.8}),metal:new THREE.MeshStandardMaterial({color:0x596a73,metalness:.55,roughness:.5}),glass:new THREE.MeshStandardMaterial({color:0x7897a0,roughness:.25,metalness:.15}),desk:new THREE.MeshStandardMaterial({color:0x987c5c,roughness:.7}),black:new THREE.MeshStandardMaterial({color:0x101419,roughness:.6})};
+function box(x,y,z,sx,sy,sz,mat,collide=false){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,hx:sx/2,hz:sz/2});return m}
+const obstacles=[];
+function floor(x,z,w,d,mat=mats.floor){box(x,-.15,z,w,.3,d,mat)}
+// classroom and long corridor share the same level
+floor(0,0,18,18);floor(0,-24,18,34);
+for(const x of [-9,9]){box(x,2,0,.35,4,18,mats.wall,true);box(x,2,-24,.35,4,34,mats.wall,true)}
+// back wall with classroom doorway gap
+box(-5,2,9,8,4,.35,mats.wall,true);box(5,2,9,8,4,.35,mats.wall,true);
+box(0,3.65,9,2,0.7,.35,mats.wall,true);
+// corridor end and classroom windows
+box(0,2,-41,18,4,.35,mats.wall,true);
+for(let i=0;i<5;i++){const x=-7+i*3.5;box(x,2.45,8.78,2.5,1.25,.08,mats.glass);box(x,1.72,8.72,2.55,.12,.22,mats.dark);box(x,3.15,8.72,2.55,.12,.22,mats.dark)}
+// ceiling panels and lights
+for(let z=6;z>-39;z-=6){box(0,4.15,z,17,.18,.18,mats.dark);const light=new THREE.PointLight(0xffe5bf, z<-5?.6:1.0,13,2);light.position.set(0,3.7,z-2);scene.add(light);box(0,3.91,z-2,2.8,.08,.8,new THREE.MeshStandardMaterial({color:0xf0e8d5,emissive:0x4d4738}))}
+// classroom desks
+for(let row=0;row<3;row++)for(let col=0;col<4;col++){const x=-6+col*4,z=5-row*4;box(x,.95,z,1.9,.16,1.15,mats.desk,true);for(const dx of [-.78,.78])for(const dz of [-.42,.42])box(x+dx,.45,z+dz,.09,.85,.09,mats.metal,true);box(x,1.48,z-.1,1.4,.08,.8,mats.black)}
+// scattered books
+for(let i=0;i<5;i++){const b=box(-6+i*2.5,1.1,4-i%2,.55,.12,.72,new THREE.MeshStandardMaterial({color:[0x6d8290,0x8b554a,0x9a8b63][i%3]}));b.rotation.y=i*.3}
+// lockers down corridor
+for(let z=-9;z>-39;z-=2.15)for(const side of [-1,1]){const x=side*8.35;box(x,1.35,z,1.0,2.7,1.1,mats.metal);box(x-side*.53,1.35,z,.05,2.55,.95,new THREE.MeshStandardMaterial({color:0x71838a,metalness:.5,roughness:.55}));box(x-side*.57,1.35,z,.05,.07,.55,mats.dark)}
+// classroom board and clock
+box(0,2.65,-8.72,5.5,1.6,.12,mats.dark);box(0,2.65,-8.63,5.25,1.35,.04,new THREE.MeshStandardMaterial({color:0x24403d,roughness:.9}));box(0,3.5,-8.6,.55,.55,.08,mats.wood);
+// exit door at far end
+const exitDoor=box(0,1.5,-40.7,2.3,3,.22,mats.wood,true);box(0,1.5,-40.54,.12,2.8,.04,mats.metal);
+function makePerson(x,z,shirt,pants=0x26343e){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.75,4,8),new THREE.MeshStandardMaterial({color:shirt,roughness:.9}));body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.23,12,10),new THREE.MeshStandardMaterial({color:0xd0ae91}));head.position.y=1.72;head.castShadow=true;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.24,12,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x26211e}));hair.position.y=1.83;g.add(hair);const legs=new THREE.Mesh(new THREE.BoxGeometry(.48,.55,.28),new THREE.MeshStandardMaterial({color:pants}));legs.position.y=.34;g.add(legs);g.position.set(x,0,z);scene.add(g);return g}
+const friend=makePerson(-3,2,0x526d7c);friend.rotation.y=Math.PI;
+const classmate=makePerson(4,-2,0x7c6654);classmate.rotation.y=-.3;
+// A non-graphic shadow-like anomaly, deliberately abstract
+const threat=new THREE.Group();const shadowMat=new THREE.MeshStandardMaterial({color:0x10151b,roughness:1});const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1.55,4,8),shadowMat);torso.position.y=1.45;threat.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),shadowMat);head.position.y=2.55;threat.add(head);for(const x of [-.23,.23]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),new THREE.MeshBasicMaterial({color:0x9bced0}));eye.position.set(x,2.58,.38);threat.add(eye)}threat.position.set(0,0,-23);scene.add(threat);
+const player={x:0,z:4,yaw:0,pitch:0,speed:3.5,hp:100,fear:0,hidden:false,flashlight:false,key:false,talked:false,chapter:0};camera.position.set(0,1.65,4);
+let started=false,locked=false,dialogue=false,toastTimer=0,threatActive=false,threatDist=18;
+const keys={};let joy={x:0,y:0},running=false,last=performance.now(),near=null;
+const goal=document.getElementById('goal'),hint=document.getElementById('hint'),toast=document.getElementById('toast');
+function notify(s){toast.textContent=s;toast.style.opacity=1;toastTimer=2.4}
+function updateUI(){document.getElementById('hp').textContent=Math.max(0,Math.round(player.hp));document.getElementById('fear').textContent=Math.round(player.fear);document.getElementById('items').textContent=[player.flashlight?'손전등':'',player.key?'교무실 열쇠':''].filter(Boolean).join(', ')||'없음'}
+function setGoal(s){goal.textContent=s}
+function say(who,text,cb){dialogue=true;document.getElementById('speaker').textContent=who;document.getElementById('line').textContent=text;document.getElementById('dialog').style.display='block';document.getElementById('next').onclick=()=>{document.getElementById('dialog').style.display='none';dialogue=false;if(cb)cb()}}
+document.getElementById('startBtn').onclick=()=>{started=true;document.getElementById('start').style.display='none';notify('종이 울렸다. 교실을 살펴보자.');if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.();say('같은 반 학생','잠깐… 복도에 있던 애들, 다 어디 갔지? 일단 손전등부터 찾아보자.')};
+document.getElementById('next').onclick=()=>{};
+document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
+document.addEventListener('mousemove',e=>{if(locked&&!dialogue&&!player.hidden){player.yaw-=e.movementX*.002;player.pitch=Math.max(-.7,Math.min(.7,player.pitch-e.movementY*.002))}});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact();if(e.code==='ShiftLeft'||e.code==='ShiftRight')running=true});
+document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ShiftLeft'||e.code==='ShiftRight')running=false});
+renderer.domElement.addEventListener('click',()=>{if(started&&!locked&&!matchMedia('(pointer:coarse)').matches&&!dialogue)renderer.domElement.requestPointerLock?.()});
+function interact(){if(!started||dialogue||player.hidden)return;if(near==='flash'){player.flashlight=true;setGoal('복도에 있는 친구와 대화하자.');notify('손전등을 얻었다.');removeFlash()}else if(near==='friend'){if(!player.talked){player.talked=true;setGoal('복도 사물함 근처에서 교무실 열쇠를 찾자.');say('같은 반 친구','복도 끝에서 이상한 소리가 났어. 혼자 움직이지 말자. 교무실 열쇠가 있으면 출구 쪽도 확인할 수 있을 거야.')}else notify('친구가 네 옆을 따라오고 있다.')}else if(near==='key'){player.key=true;setGoal('복도 끝의 출구로 가자. 발소리가 들리면 사물함에 숨자.');notify('교무실 열쇠를 찾았다.');keyObj.visible=false}else if(near==='locker'){player.hidden=true;document.getElementById('lockerCover').style.display='grid';notify('숨었다. 바깥을 살펴보자.')}else if(near==='exit'){if(player.key){say('나레이션','문이 열렸다. 하지만 밖은 안전할까? 너와 친구는 서로를 바라보고 조심스럽게 문을 밀었다.',()=>{setGoal('제1장 완료 · 다음 장에서 이야기가 이어진다.');notify('제1장 완료! 데모의 끝에 도착했다.');threatActive=false;threat.visible=false})}else notify('문이 잠겨 있다. 교무실 열쇠를 찾아야 한다.')}else notify('지금은 상호작용할 수 있는 것이 없다.')}
+document.getElementById('leaveLocker').onclick=()=>{player.hidden=false;document.getElementById('lockerCover').style.display='none';notify('사물함에서 나왔다.')};
+function removeFlash(){flash.visible=false}
+const flash=box(-6,1.3,4,.35,.12,.2,new THREE.MeshStandardMaterial({color:0xd9c58c,emissive:0x33270e}));const flashLight=new THREE.PointLight(0xffe7ae,0,9);flashLight.position.set(0,1.5,0);camera.add(flashLight);scene.add(camera);
+const keyObj=box(8,1.55,-27,.22,.08,.1,new THREE.MeshStandardMaterial({color:0xd9b65f,metalness:.8,roughness:.25}));
+function dist(x,z,obj){return Math.hypot(x-obj.x,z-obj.z)}
+function collides(x,z){if(x<-8.1||x>8.1||z>8.1||z<-40.4)return true;for(const o of obstacles){if(Math.abs(x-o.x)<o.hx+.35&&Math.abs(z-o.z)<o.hz+.35)return true}return false}
+function getNear(){const p=new THREE.Vector3(player.x,0,player.z);const opts=[];if(!player.flashlight)opts.push(['flash',new THREE.Vector3(-6,0,4),1.8,'E · 손전등 줍기']);if(!player.talked)opts.push(['friend',new THREE.Vector3(-3,0,2),2.2,'E · 친구와 대화']);if(!player.key)opts.push(['key',new THREE.Vector3(8,0,-27),1.9,'E · 열쇠 줍기']);for(let z=-10;z>-38;z-=2.15)opts.push(['locker',new THREE.Vector3(7.3,0,z),1.2,'E · 사물함에 숨기']);opts.push(['exit',new THREE.Vector3(0,0,-39.5),2.3,'E · 출구 확인']);let best=null,bd=99;for(const [id,v,r,label] of opts){const d=p.distanceTo(v);if(d<r&&d<bd){best={id,label};bd=d}}return best}
+function animate(now){requestAnimationFrame(animate);const dt=Math.min(.04,(now-last)/1000);last=now;if(started&&!dialogue&&!player.hidden){let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y;let s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=(running||keys.ShiftLeft||keys.ShiftRight?5.5:3.4);const dx=(Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*speed*dt;const dz=(-Math.cos(player.yaw)*f+Math.sin(player.yaw)*s)*speed*dt;if(!collides(player.x+dx,player.z))player.x+=dx;if(!collides(player.x,player.z+dz))player.z+=dz;
+camera.position.set(player.x,1.65,player.z);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
+near=getNear();hint.style.display=near?'block':'none';hint.textContent=near?.label||'';
+if(player.flashlight){flashLight.intensity=1.5;flashLight.position.set(0,-.12,-.4);flashLight.distance=12;flashLight.angle=.42;flashLight.penumbra=.7;flashLight.target.position.set(0,0,-1)}
+if(player.talked&&player.key===false&&player.z<-10){threatActive=true;threat.visible=true}
+if(threatActive&&!player.hidden){const dx=player.x-threat.position.x,dz=player.z-threat.position.z;const d=Math.hypot(dx,dz);threatDist=d;if(d>4){threat.position.x+=dx/d*dt*.85;threat.position.z+=dz/d*dt*.85}else{player.fear=Math.min(100,player.fear+dt*28);if(player.fear>85){player.hp=Math.max(0,player.hp-10);player.fear=35;player.x=0;player.z=3;notify('놀라서 교실 쪽으로 물러났다. 숨을 고르자.')}}}else{player.fear=Math.max(0,player.fear-dt*8)}
+if(player.z<-19&&player.talked&&!player.key&&Math.abs(player.x-8)<3){/* key remains discoverable */}updateUI();
+}
+if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)toast.style.opacity=0}
+friend.position.x=-3+Math.sin(now*.0007)*.15;
+renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+const base=document.getElementById('stickBase'),knob=document.getElementById('stick');let joyId=null;
+base.addEventListener('pointerdown',e=>{joyId=e.pointerId;base.setPointerCapture(joyId);moveJoy(e)});
+base.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});
+function moveJoy(e){const r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=(e.clientX-cx)/48,y=(e.clientY-cy)/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy={x,y};knob.style.transform=`translate(${x*35}px,${y*35}px)`}
+function endJoy(){joy={x:0,y:0};joyId=null;knob.style.transform=''}
+base.addEventListener('pointerup',endJoy);base.addEventListener('pointercancel',endJoy);
+const look=document.getElementById('lookArea');let lookOn=false,lx=0,ly=0;
+look.addEventListener('pointerdown',e=>{lookOn=true;lx=e.clientX;ly=e.clientY;look.setPointerCapture(e.pointerId)});
+look.addEventListener('pointermove',e=>{if(!lookOn)return;player.yaw-=(e.clientX-lx)*.006;player.pitch=Math.max(-.7,Math.min(.7,player.pitch-(e.clientY-ly)*.006));lx=e.clientX;ly=e.clientY});
+look.addEventListener('pointerup',()=>lookOn=false);look.addEventListener('pointercancel',()=>lookOn=false);
+document.getElementById('interact').onclick=interact;document.getElementById('run').onpointerdown=()=>running=true;document.getElementById('run').onpointerup=()=>running=false;
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
