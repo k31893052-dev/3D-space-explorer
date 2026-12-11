@@ -29,9 +29,9 @@ button,select{font:inherit;color:#fff;background:#17345d;border:1px solid #729bd
 <div id="stage"></div>
 <div id="head" class="panel"><div><b>🪐 태양계 3D 탐험</b><div id="sub">우주선을 조종해 행성에 접근하세요.</div></div><button id="reset">처음으로</button></div>
 <div id="combatHud">🛡️ 보호막 <b id="shieldText">100%</b> · 🚀 적 우주선 <b id="enemyCount">0</b></div><div id="info" class="panel"><strong>탐험 상태</strong><div>모드: <span id="mode">우주 비행</span></div><div>목적지: <span id="targetLabel">지구</span></div><div>속도: <span id="speed">0</span></div><div id="sampleCount">채집 샘플: 0개</div><div id="economy">크레딧: <b id="credits">0</b> C</div></div>
-<div id="actions"><button id="inventoryToggle">🎒 인벤토리</button><button id="board" hidden>🚀 우주선 탑승</button><button id="storageToggle" hidden>📦 우주선 저장고</button><button id="thrust">⚡ 가속</button><button id="weaponFire" hidden>🔫 에너지 발사</button><button id="land" hidden>🛬 착륙 시도</button><button id="takeoff" hidden>🚀 이륙</button><button id="exitShip" hidden>🚪 우주선에서 내리기</button><button id="dig" hidden>⛏️ 곡괭이로 땅 파기</button><button id="scan" hidden>📡 탐지기 스캔</button><button id="back" hidden>↩ 우주선으로</button><button id="dock" hidden>🛰️ 정거장 도킹</button><div id="stationActions" hidden><button id="sell">💎 표본 판매</button><button id="upgrade">🔧 엔진 업그레이드</button><button id="undock">🚀 도킹 해제</button></div></div>
+<div id="actions"><button id="inventoryToggle">🎒 인벤토리</button><button id="board" hidden>🚀 우주선 탑승</button><button id="storageToggle" hidden>📦 우주선 저장고</button><button id="thrust" hidden>⚡ 가속</button><button id="weaponFire" hidden>🔫 에너지 발사</button><button id="land" hidden>🛬 착륙 시도</button><button id="takeoff" hidden>🚀 이륙</button><button id="exitShip" hidden>🚪 우주선에서 내리기</button><button id="dig" hidden>⛏️ 곡괭이로 땅 파기</button><button id="scan" hidden>📡 탐지기 스캔</button><button id="back" hidden>↩ 우주선으로</button><button id="dock" hidden>🛰️ 정거장 도킹</button><div id="stationActions" hidden><button id="sell" hidden>💎 표본 판매</button><button id="upgrade" hidden>🔧 엔진 업그레이드</button><button id="undock" hidden>🚀 도킹 해제</button></div></div>
 <div id="stickBase"><div id="stick"></div></div><div id="look">시점 회전</div>
-<div id="storage"><h3>📦 우주선 화물 저장고</h3><div id="storageCapacity"></div><div id="storageList"></div><button id="closeStorage" style="width:100%;margin-top:8px">닫기</button></div><div id="cockpitLabel">조종석 내부 · 저장고 이용 가능</div><div id="detector" class="panel" style="display:none;left:10px;bottom:165px;width:min(245px,calc(100vw - 20px));font-size:12px;line-height:1.5"><b>📡 탐지기 결과</b><div id="detectorText">스캔 대기 중</div></div><div id="inventory"><h3>🎒 탐사 인벤토리 <span id="capacityLabel"></span></h3><div id="inventoryList">비어 있음</div></div><div id="upgradeShop" class="panel"><h3>🧰 우주정거장 업그레이드 상점</h3><div id="upgradeItems"></div></div><div id="hint">왼쪽 조이스틱: 이동 · 오른쪽 원: 시점 회전 · 행성 가까이 가서 착륙</div><div id="cross"></div><div id="healthHud">❤️ 체력 <b id="healthText">100 / 100</b><div id="healthBar"><div id="healthFill"></div></div></div><div id="hotbar"><div class="hotbarTitle">장비</div><button id="slotPick" class="selected"><span class="slotKey">1</span><span class="slotIcon">⛏️</span><span class="slotName">곡괭이</span></button><button id="slotWeapon"><span class="slotKey">2</span><span class="slotIcon">⚡</span><span class="slotName">블래스터</span></button></div><div id="toast" role="status" aria-live="polite"></div>
+<div id="storage"><h3>📦 우주선 화물 저장고</h3><div id="storageCapacity"></div><div id="storageList"></div><button id="closeStorage" hidden style="width:100%;margin-top:8px">닫기</button></div><div id="cockpitLabel">조종석 내부 · 저장고 이용 가능</div><div id="detector" class="panel" style="display:none;left:10px;bottom:165px;width:min(245px,calc(100vw - 20px));font-size:12px;line-height:1.5"><b>📡 탐지기 결과</b><div id="detectorText">스캔 대기 중</div></div><div id="inventory"><h3>🎒 탐사 인벤토리 <span id="capacityLabel"></span></h3><div id="inventoryList">비어 있음</div></div><div id="upgradeShop" class="panel"><h3>🧰 우주정거장 업그레이드 상점</h3><div id="upgradeItems"></div></div><div id="hint">왼쪽 조이스틱: 이동 · 오른쪽 원: 시점 회전 · 행성 가까이 가서 착륙</div><div id="cross"></div><div id="healthHud">❤️ 체력 <b id="healthText">100 / 100</b><div id="healthBar"><div id="healthFill"></div></div></div><div id="hotbar"><div class="hotbarTitle">장비</div><button id="slotPick" class="selected" hidden><span class="slotKey">1</span><span class="slotIcon">⛏️</span><span class="slotName">곡괭이</span></button><button id="slotWeapon" hidden><span class="slotKey">2</span><span class="slotIcon">⚡</span><span class="slotName">블래스터</span></button></div><div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
@@ -128,6 +128,23 @@ const upgrades={engine:1,fuel:1,scanner:1,cargo:1,shield:1,drill:1,suit:1,jetpac
 const upgradeInfo=[['engine','초광속 엔진','비행 속도 증가',120],['fuel','대형 연료 탱크','가속 효율 증가',100],['scanner','심층 스캐너','표본 탐지 범위 증가',130],['cargo','확장 화물칸','표본 보관 한도 증가',110],['shield','강화 보호막','우주선 보호 등급 증가',140],['drill','레이저 채굴기','희귀 표본 발견 확률 증가',160],['suit','탐사복 강화','행성 이동 속도 증가',100],['jetpack','개인 제트팩','탐사 이동 속도 추가 증가',150],['analyzer','분광 분석기','표본 희귀도 보너스 증가',180],['market','무역 협상 모듈','표본 판매 가격 상승',200],['radar','장거리 레이더','탐사 레이더 등급 증가',170],['solar','태양광 발전기','정거장 보너스 크레딧',190],['weapon','플라스마 블래스터','에너지 탄환 위력과 연사 속도 증가',220]];
 const sampleCatalog=[{n:'철광석',p:18,r:1,icon:'🪨'},{n:'구리 결정',p:35,r:1,icon:'🟠'},{n:'얼음 결정',p:55,r:1,icon:'🧊'},{n:'수정 조각',p:85,r:2,icon:'💎'},{n:'금 광석',p:140,r:2,icon:'🟡'},{n:'백금 조각',p:230,r:3,icon:'⚪'},{n:'희귀 보석',p:380,r:3,icon:'🔷'},{n:'외계 생체 결정',p:700,r:4,icon:'🧬'},{n:'고대 유물 파편',p:1200,r:5,icon:'🏺'}];
 const $=id=>document.getElementById(id);
+// 숨김 상태의 버튼은 DOM에서 실제로 분리하고, 필요해지면 원래 자리에 다시 생성한다.
+const buttonSlots=new Map();
+document.querySelectorAll('button').forEach(btn=>{
+ if(btn.hidden){
+  const slot=document.createComment('button:'+btn.id);
+  btn.parentNode.insertBefore(slot,btn);buttonSlots.set(btn,slot);btn.remove();
+ }
+});
+const buttonObserver=new MutationObserver(records=>{
+ for(const rec of records){
+  if(rec.type!=='attributes'||rec.attributeName!=='hidden')continue;
+  const btn=rec.target,slot=buttonSlots.get(btn);if(!slot)continue;
+  if(btn.hidden){if(btn.isConnected)btn.remove();}
+  else if(!btn.isConnected&&slot.parentNode)slot.parentNode.insertBefore(btn,slot.nextSibling);
+ }
+});
+document.querySelectorAll('button[hidden]').forEach(btn=>buttonObserver.observe(btn,{attributes:true,attributeFilter:['hidden']}));
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',2800)}
 function setTarget(){let best=Infinity;for(const p of planets){const d=pos.distanceTo(p.mesh.position);if(d<best){best=d;target=p}}$('targetLabel').textContent=target.name;}
 let joy={x:0,y:0},joyId=null;
@@ -183,13 +200,13 @@ function updateEconomy(){ $('credits').textContent=credits; $('sampleCount').tex
 function renderUpgradeShop(){const box=$('upgradeItems');box.innerHTML='';upgradeInfo.forEach(([id,name,desc,base])=>{const lv=upgrades[id],cost=base*lv,b=document.createElement('button');b.innerHTML='<span>'+name+'<br><small>'+desc+' · Lv.'+lv+'</small></span><small>'+cost+' C</small>';b.onclick=()=>{if(credits<cost){toast('크레딧이 부족해요. '+cost+' C 필요');return}credits-=cost;upgrades[id]++;if(id==='engine')engineLevel=upgrades.engine;updateEconomy();renderUpgradeShop();toast(name+' 업그레이드 완료! Lv.'+upgrades[id])};box.appendChild(b)});}
 function boardShip(){if(mode!=='foot'||pos.distanceTo(ship.position)>13){toast('우주선 가까이 이동해야 탑승할 수 있어요.');return}mode='space';pos.set(0,5,18);velocity.set(0,0,0);yaw=0;pitch=0;astronaut.visible=false;cockpit.visible=true;$('board').hidden=true;$('exitShip').hidden=false;$('storageToggle').hidden=false;$('thrust').hidden=false;$('weaponFire').hidden=false;$('combatHud').style.display='block';$('land').hidden=true;$('dock').hidden=true;$('mode').textContent='우주 비행';$('sub').textContent='조종석에 탑승했습니다. 저장고 버튼으로 화물을 관리하세요.';$('cockpitLabel').style.display='block';$('hint').textContent='조이스틱: 우주선 조종 · 오른쪽 원: 시점 회전 · 가까운 행성 자동 선택';toast('우주선 탑승 완료! 3D 조종석이 활성화됐어요.')}
 function exitShip(){if(mode!=='space'||docked)return;if(ship.position.distanceTo(new THREE.Vector3(0,0,18))>22){toast('우주선에서 내리기는 우주항 기지 근처에서만 가능해요. 행성에서는 착륙 후 탐사하세요.');return}mode='foot';cockpit.visible=false;astronaut.visible=true;pos.copy(ship.position).add(new THREE.Vector3(0,0,12));$('exitShip').hidden=true;$('storageToggle').hidden=true;$('weaponFire').hidden=true;$('combatHud').style.display='none';$('land').hidden=true;$('thrust').hidden=true;$('exitShip').hidden=true;$('storageToggle').hidden=true;$('cockpitLabel').style.display='none';$('dock').hidden=true;$('board').hidden=false;$('mode').textContent='우주선 밖';$('sub').textContent='우주선 가까이 이동해 다시 탑승하세요.';$('cockpitLabel').style.display='none';$('hint').textContent='우주선에 가까이 가서 탑승하세요.';}
-$('board').onclick=boardShip;$('exitShip').onclick=exitShip;$('storageToggle').onclick=()=>{if(mode!=='space')return;$('storage').style.display='block';renderStorage()};$('closeStorage').onclick=()=>$('storage').style.display='none';
+$('board').onclick=boardShip;$('exitShip').onclick=exitShip;$('storageToggle').onclick=()=>{if(mode!=='space')return;$('storage').style.display='block';$('closeStorage').hidden=false;renderStorage()};$('closeStorage').onclick=()=>{$('storage').style.display='none';$('closeStorage').hidden=true};
 function dockAtStation(){
  if(mode!=='space'||docked)return;
  const d=pos.distanceTo(stationPosition);
  if(d>19){toast('우주정거장에 더 가까이 접근하세요. 거리 '+Math.round(d)+' 단위');return}
  docked=true;ship.visible=false;cockpit.visible=false;velocity.set(0,0,0);
- $('dock').hidden=true;$('stationActions').hidden=false;
+ $('dock').hidden=true;$('stationActions').hidden=false;$('sell').hidden=false;$('upgrade').hidden=false;$('undock').hidden=false;
  $('sub').textContent='우주정거장에 도킹했습니다. 표본을 판매하고 엔진을 업그레이드하세요.';
  $('upgradeShop').style.display='none';toast('우주정거장 도킹 완료! 표본 판매와 12종 업그레이드를 이용하세요.');
 }
@@ -197,7 +214,7 @@ function undockStation(){
  if(!docked)return;
  $('upgradeShop').style.display='none';
  docked=false;ship.visible=true;cockpit.visible=true;pos.copy(stationPosition).add(new THREE.Vector3(0,5,15));
- $('dock').hidden=false;$('stationActions').hidden=true;$('upgradeShop').style.display='none';
+ $('dock').hidden=false;$('stationActions').hidden=true;$('sell').hidden=true;$('upgrade').hidden=true;$('undock').hidden=true;$('upgradeShop').style.display='none';
  $('sub').textContent='우주선을 조종해 다른 행성으로 이동하세요.';
 }
 $('dock').onclick=dockAtStation;
@@ -215,13 +232,13 @@ function hideCelestialForSurface(){sun.visible=false;planets.forEach(w=>{w.mesh.
 function restoreCelestialAfterSurface(){sun.visible=true;planets.forEach(w=>{w.mesh.visible=true;if(w.orbitMesh)w.orbitMesh.visible=true});}
 function enterLanding(p){
  mode='surface';landed=p;cockpit.visible=false;buildSurface(p);hideCelestialForSurface();ship.visible=false;pickaxeView.visible=true;velocity.set(0,0,0);pos.set(0,3,15);yaw=0;pitch=0;
- $('mode').textContent='행성 탐사';$('sub').textContent=p.name+' 표면에 착륙했습니다. 탐지기로 흙더미와 적을 찾아보세요.';
+ $('mode').textContent='행성 탐사';$('sub').textContent=p.name+' 표면에 착륙했습니다. 탐지기로 흙더미와 적을 찾아보세요.';$('slotPick').hidden=false;$('slotWeapon').hidden=false;
  $('land').hidden=true;$('thrust').hidden=true;$('weaponFire').hidden=false;$('combatHud').style.display='none';$('healthHud').style.display='block';$('hotbar').style.display='flex';health=100;updateHealth();selectHotbar('pickaxe');$('dock').hidden=true;$('stationActions').hidden=true;$('takeoff').hidden=false;$('dig').hidden=true;$('scan').hidden=false;$('back').hidden=true;$('detector').style.display='block';$('cross').style.display='block';
  $('hint').textContent='왼쪽 조이스틱: 걷기 · 오른쪽 원: 둘러보기 · 탐지기로 흙더미 확인 후 곡괭이 채굴';
  toast(p.name+'에 착륙했습니다! 이제 표면을 걸어 탐험할 수 있어요.');
 }
 function leaveLanding(){restoreCelestialAfterSurface();mode='space';cockpit.visible=true;landed=null;clearGround();scene.background=new THREE.Color(0x02040c);ship.visible=true;pickaxeView.visible=false;pos.set(target.mesh.position.x,target.r+15,target.mesh.position.z+target.r+24);yaw=0;pitch=0;velocity.set(0,0,0);
- $('mode').textContent='우주 비행';$('sub').textContent='우주선을 조종해 다른 행성으로 이동하세요.';$('healthHud').style.display='none';$('hotbar').style.display='none';$('land').hidden=false;$('thrust').hidden=false;$('exitShip').hidden=true;$('storageToggle').hidden=false;$('cockpitLabel').style.display='block';$('weaponFire').hidden=true;$('combatHud').style.display='none';$('healthHud').style.display='none';$('hotbar').style.display='none';$('dock').hidden=true;$('stationActions').hidden=true;$('takeoff').hidden=true;$('dig').hidden=true;$('scan').hidden=true;$('detector').style.display='none';$('back').hidden=true;$('cross').style.display='none';$('hint').textContent='왼쪽 조이스틱: 전진·후진·좌우 이동 · 오른쪽 원: 시점 회전';}
+ $('mode').textContent='우주 비행';$('sub').textContent='우주선을 조종해 다른 행성으로 이동하세요.';$('healthHud').style.display='none';$('hotbar').style.display='none';$('slotPick').hidden=true;$('slotWeapon').hidden=true;$('land').hidden=false;$('thrust').hidden=false;$('exitShip').hidden=true;$('storageToggle').hidden=false;$('cockpitLabel').style.display='block';$('weaponFire').hidden=true;$('combatHud').style.display='none';$('healthHud').style.display='none';$('hotbar').style.display='none';$('dock').hidden=true;$('stationActions').hidden=true;$('takeoff').hidden=true;$('dig').hidden=true;$('scan').hidden=true;$('detector').style.display='none';$('back').hidden=true;$('cross').style.display='none';$('hint').textContent='왼쪽 조이스틱: 전진·후진·좌우 이동 · 오른쪽 원: 시점 회전';}
 $('land').onclick=()=>{setTarget();const d=pos.distanceTo(target.mesh.position);if(d<target.r+19){enterLanding(target)}else toast('가장 가까운 행성 '+target.name+'에 더 접근하세요. 거리 '+Math.round(d)+' 단위');};
 $('takeoff').onclick=leaveLanding;$('back').onclick=leaveLanding;
 $('inventoryToggle').onclick=()=>{$('inventory').style.display=$('inventory').style.display==='block'?'none':'block';renderInventory()};
@@ -270,7 +287,7 @@ function updateSpaceCombat(dt){
 }
 
 $('reset').onclick=()=>{enemyShips.forEach(e=>scene.remove(e.mesh));enemyBolts.forEach(b=>scene.remove(b.mesh));playerBolts.forEach(b=>scene.remove(b.mesh));enemyShips=[];enemyBolts=[];playerBolts=[];shieldCharge=100;spaceSpawnTimer=5;if(mode==='surface'){clearGround();restoreCelestialAfterSurface();}if(docked)undockStation();docked=false;mode='foot';landed=null;pos.set(0,3,40);astronaut.visible=true;cockpit.visible=false;velocity.set(0,0,0);yaw=pitch=0;ship.visible=true;ship.position.set(0,0,18);pickaxeView.visible=false;scene.background=new THREE.Color(0x02040c);$('mode').textContent='우주선 밖';$('sub').textContent='우주선 가까이 이동해 탑승하세요.';$('land').hidden=true;$('thrust').hidden=true;$('board').hidden=false;$('storageToggle').hidden=true;$('exitShip').hidden=true;$('cockpitLabel').style.display='none';$('weaponFire').hidden=true;$('combatHud').style.display='none';$('healthHud').style.display='none';$('hotbar').style.display='none';$('dock').hidden=true;$('stationActions').hidden=true;$('takeoff').hidden=true;$('dig').hidden=true;$('back').hidden=true;$('cross').style.display='none';$('dock').hidden=false;$('stationActions').hidden=true;$('upgradeShop').style.display='none';toast('태양계 시작 위치로 돌아왔어요.')};
-updateEconomy();renderInventory();$('weaponFire').hidden=true;$('combatHud').style.display='none';$('land').hidden=true;$('thrust').hidden=true;$('dock').hidden=true;$('board').hidden=false;$('storageToggle').hidden=true;$('exitShip').hidden=true;
+updateEconomy();renderInventory();$('closeStorage').hidden=true;$('sell').hidden=true;$('upgrade').hidden=true;$('undock').hidden=true;$('slotPick').hidden=true;$('slotWeapon').hidden=true;$('weaponFire').hidden=true;$('combatHud').style.display='none';$('land').hidden=true;$('thrust').hidden=true;$('dock').hidden=true;$('board').hidden=false;$('storageToggle').hidden=true;$('exitShip').hidden=true;
 $('weaponFire').onclick=firePlayerWeapon;
 addEventListener('keydown',e=>{if(e.code==='Space'&&mode==='space'&&!e.repeat){e.preventDefault();firePlayerWeapon()}});
 const clock=new THREE.Clock();
