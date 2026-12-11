@@ -37,7 +37,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
 const root=document.getElementById('stage');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x02040c);
-const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,4000);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,4000);scene.add(camera);camera.position.set(0,4.6,40);camera.lookAt(0,4.6,15);
 // 탐사 중 화면에 보이는 3D 곡괭이
 const pickaxeView=new THREE.Group();const pickHandle=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,2.1,8),new THREE.MeshStandardMaterial({color:0x9b6337}));pickHandle.rotation.z=-.28;pickaxeView.add(pickHandle);const pickHead=new THREE.Mesh(new THREE.BoxGeometry(1.35,.22,.28),new THREE.MeshStandardMaterial({color:0xbcc8d4,metalness:.8,roughness:.25}));pickHead.position.set(0,.82,0);pickaxeView.add(pickHead);pickaxeView.position.set(.85,-.75,-1.65);pickaxeView.rotation.set(-.25,.2,-.35);camera.add(pickaxeView);pickaxeView.visible=false;
 
