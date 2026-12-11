@@ -205,7 +205,7 @@ function dockAtStation(){
  if(mode!=='space'||docked)return;
  const d=pos.distanceTo(stationPosition);
  if(d>19){toast('우주정거장에 더 가까이 접근하세요. 거리 '+Math.round(d)+' 단위');return}
- docked=true;ship.visible=false;cockpit.visible=false;velocity.set(0,0,0);
+ docked=true;ship.visible=false;cockpit.visible=false;velocity.set(0,0,0);$('weaponFire').hidden=true;
  $('dock').hidden=true;$('stationActions').hidden=false;$('sell').hidden=false;$('upgrade').hidden=false;$('undock').hidden=false;
  $('sub').textContent='우주정거장에 도킹했습니다. 표본을 판매하고 엔진을 업그레이드하세요.';
  $('upgradeShop').style.display='none';toast('우주정거장 도킹 완료! 표본 판매와 12종 업그레이드를 이용하세요.');
@@ -213,7 +213,7 @@ function dockAtStation(){
 function undockStation(){
  if(!docked)return;
  $('upgradeShop').style.display='none';
- docked=false;ship.visible=true;cockpit.visible=true;pos.copy(stationPosition).add(new THREE.Vector3(0,5,15));
+ docked=false;ship.visible=true;cockpit.visible=true;pos.copy(stationPosition).add(new THREE.Vector3(0,5,15));$('weaponFire').hidden=false;
  $('dock').hidden=false;$('stationActions').hidden=true;$('sell').hidden=true;$('upgrade').hidden=true;$('undock').hidden=true;$('upgradeShop').style.display='none';
  $('sub').textContent='우주선을 조종해 다른 행성으로 이동하세요.';
 }
