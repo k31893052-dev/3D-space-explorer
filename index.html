@@ -276,6 +276,7 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&mode==='space'&&!e.repeat){e
 const clock=new THREE.Clock();
 function frame(){requestAnimationFrame(frame);let dt=Math.min(clock.getDelta(),.04);
  updateSpaceCombat(dt);
+ if(mode==='space'&&!docked){setTarget();$('land').hidden=pos.distanceTo(target.mesh.position)>=target.r+19;$('dock').hidden=pos.distanceTo(stationPosition)>=19;}
  if(mode==='space'&&docked){
   station.rotation.y+=dt*.08;
   camera.position.set(stationPosition.x+22,stationPosition.y+13,stationPosition.z+24);
