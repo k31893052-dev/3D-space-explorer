@@ -144,7 +144,7 @@ const buttonObserver=new MutationObserver(records=>{
   else if(!btn.isConnected&&slot.parentNode)slot.parentNode.insertBefore(btn,slot.nextSibling);
  }
 });
-document.querySelectorAll('button[hidden]').forEach(btn=>buttonObserver.observe(btn,{attributes:true,attributeFilter:['hidden']}));
+buttonSlots.forEach((slot,btn)=>buttonObserver.observe(btn,{attributes:true,attributeFilter:['hidden']}));
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',2800)}
 function setTarget(){let best=Infinity;for(const p of planets){const d=pos.distanceTo(p.mesh.position);if(d<best){best=d;target=p}}$('targetLabel').textContent=target.name;}
 let joy={x:0,y:0},joyId=null;
